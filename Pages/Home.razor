@@ -1,0 +1,79 @@
+﻿@page "/"
+@using System.Net.Http.Json
+@using BlazorDbzApiPersonaExtra.Models
+@inject HttpClient Http
+
+<PageTitle>Personagem API</PageTitle>
+
+<h1>Personagem API (Dragon Ball)</h1>
+
+<div class="form-group">
+    <label for="idInput">ID do Personagem:</label>
+    <input type="number" class="form-control" id="idInput" @bind="personagemId"
+           placeholder="Digite o ID do personagem (ex: 1)" />
+</div>
+
+<button class="btn btn-primary mt-2" @onclick="ConsultarPersonagem">
+    Consultar API
+</button>
+
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="alert alert-danger mt-2">@errorMessage</div>
+}
+
+@if (personagem != null)
+{
+    <h3 class="mt-3">Resultado da API</h3>
+    <table class="table table-bordered">
+        <tbody>
+            <tr>
+                <td><strong>Imagem:</strong></td>
+                <td>
+                    <img src="@personagem.image" alt="@personagem.name" width="150" />
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Nome:</strong></td>
+                <td>@personagem.name</td>
+            </tr>
+            <tr>
+                <td><strong>Raça:</strong></td>
+                <td>@personagem.race</td>
+            </tr>
+        </tbody>
+    </table>
+}
+
+@code {
+    private int personagemId;
+    private Character personagem;
+    private string errorMessage;
+
+    private async Task ConsultarPersonagem()
+    {
+        errorMessage = string.Empty;
+        personagem = null;
+
+        if (personagemId <= 0)
+        {
+            errorMessage = "Por favor, insira um ID válido (ex: 1).";
+            return;
+        }
+
+        try
+        {
+            string url = $"https://dragonball-api.com/api/characters/{personagemId}";
+            personagem = await Http.GetFromJsonAsync<Character>(url);
+
+            if (personagem == null)
+            {
+                errorMessage = "Personagem não encontrado.";
+            }
+        }
+        catch (Exception e)
+        {
+            errorMessage = $"Erro ao conectar na API: {e.Message}";
+        }
+    }
+}
